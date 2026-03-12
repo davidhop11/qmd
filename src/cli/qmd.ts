@@ -1639,6 +1639,17 @@ async function vectorIndex(model?: string, force: boolean = false): Promise<void
 
   if (force) {
     console.log(`${c.yellow}Force re-indexing: clearing all vectors...${c.reset}`);
+  } else {
+    // Warn if the stored vectors use a different provider — vectors are incompatible.
+    const storedProviderRow = db.prepare(
+      `SELECT provider FROM content_vectors LIMIT 1`
+    ).get() as { provider: string } | undefined;
+    if (storedProviderRow && storedProviderRow.provider !== provider) {
+      process.stderr.write(
+        `${c.yellow}Warning: existing vectors were embedded with '${storedProviderRow.provider}' but the active provider is '${provider}'.${c.reset}\n` +
+        `${c.yellow}Vector spaces are incompatible — run 'qmd embed --force' to re-embed with the new provider.${c.reset}\n`
+      );
+    }
   }
 
   // Check if there's work to do before starting
@@ -2658,9 +2669,13 @@ function showHelp(): void {
   console.log("  --json/--csv/--md/--xml/--files - Same formats as search");
   console.log("");
   console.log("Embed options:");
-  console.log("  -f, --force                 - Force full re-embedding");
-  console.log("  --provider <local|google>   - Embedding backend (or QMD_EMBED_PROVIDER)");
-  console.log("  --dimensions <n>            - Gemini output dimensions (768/1536/3072)");
+  console.log("  -f, --force                 - Force full re-embedding (required when switching providers)");
+  console.log("  --provider <local|google>   - Embedding backend: 'local' (llama.cpp) or 'google' (Gemini API).");
+  console.log("                                Auto-detects: uses 'google' when GEMINI_API_KEY is set and no GPU is available.");
+  console.log("                                Also via QMD_EMBED_PROVIDER env var.");
+  console.log("  --dimensions <768|1536|3072> - Output dimensions for Gemini Embedding 2 (Matryoshka truncation).");
+  console.log("                                Default: 3072. Must match between 'embed' and 'search' runs.");
+  console.log("                                Also via QMD_EMBED_DIMENSIONS env var.");
   console.log("");
   console.log(`Index: ${getDbPath()}`);
 }

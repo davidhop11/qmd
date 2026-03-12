@@ -55,6 +55,7 @@ function initTestDatabase(db: Database): void {
       path TEXT NOT NULL,
       title TEXT NOT NULL,
       hash TEXT NOT NULL,
+      content_type TEXT NOT NULL DEFAULT 'text',
       created_at TEXT NOT NULL,
       modified_at TEXT NOT NULL,
       active INTEGER NOT NULL DEFAULT 1,
@@ -80,6 +81,7 @@ function initTestDatabase(db: Database): void {
       seq INTEGER NOT NULL DEFAULT 0,
       pos INTEGER NOT NULL DEFAULT 0,
       model TEXT NOT NULL,
+      provider TEXT NOT NULL DEFAULT 'local',
       embedded_at TEXT NOT NULL,
       PRIMARY KEY (hash, seq)
     )
